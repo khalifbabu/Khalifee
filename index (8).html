@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>KHALIFEE — Kajiado's Delivery Marketplace</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+<style>
+:root{
+  --black:#080808;--black2:#111;--black3:#1a1a1a;--black4:#222;
+  --gold:#c9a84c;--gold2:#e8c96a;--gold3:#f5e0a0;
+  --silver:#c0c0c0;--white:#fafafa;--muted:#777;
+  --green:#22c55e;--red:#ef4444;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Montserrat',sans-serif;background:var(--black);color:var(--white);overflow-x:hidden}
+.gold-text{background:linear-gradient(135deg,var(--gold),var(--gold3),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.silver-text{background:linear-gradient(135deg,var(--silver),#eee,var(--silver));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+
+  /* GENERAL MODALS */
+  .modal-overlay{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.88);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:1rem;opacity:0;pointer-events:none;transition:opacity .3s}
+  .modal-overlay.active{opacity:1;pointer-events:all}
+  .modal-box{background:var(--black2);border:1px solid rgba(201,168,76,.2);width:100%;max-width:540px;max-height:90vh;overflow-y:auto;position:relative;transform:translateY(20px);transition:transform .3s}
+  .modal-overlay.active .modal-box{transform:translateY(0)}
+  .modal-head{padding:1.5rem 2rem;border-bottom:1px solid rgba(201,168,76,.1);display:flex;align-items:center;justify-content:space-between}
+  .modal-head h3{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:700}
+  .modal-close{background:none;border:none;color:var(--muted);font-size:1.4rem;cursor:pointer;transition:color .2s}
+  .modal-close:hover{color:var(--gold)}
+  .modal-body2{padding:1.5rem 2rem}
+  .modal-sub{font-size:.78rem;color:var(--muted);margin-bottom:1.5rem;letter-spacing:.04em}
+  .modal-submit{width:100%;background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--black);border:none;padding:.95rem;font-family:'Montserrat',sans-serif;font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;font-weight:700;cursor:pointer;transition:opacity .2s;margin-top:.5rem}
+  .modal-submit:hover{opacity:.88}
+  .modal-submit:disabled{opacity:.5;cursor:not-allowed}
+  .modal-note{font-size:.7rem;color:var(--muted);text-align:center;margin-top:.7rem}
+  .form-err{color:#ef4444;font-size:.72rem;text-align:center;margin-top:.4rem}
+
+  /* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:500;display:flex;align-items:center;justify-content:space-between;padding:1rem 5vw;background:rgba(8,8,8,.95);backdrop-filter:blur(20px);border-bottom:1px solid rgba(201,168,76,.15)}
+.logo{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:700;letter-spacing:.2em;text-decoration:none;color:var(--white)}
+.nav-right{display:flex;align-items:center;gap:1rem}
+.nav-link{color:var(--silver);text-decoration:none;font-size:.72rem;letter-spacing:.15em;text-transform:uppercase;transition:color .2s}
+.nav-link:hover{color:var(--gold)}
+.cart-btn{position:relative;background:transparent;border:1px solid var(--gold);color:var(--gold);padding:.5rem 1.2rem;font-family:'Montserrat',sans-serif;font-size:.72rem;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:.5rem}
+.cart-btn:hover{background:var(--gold);color:var(--black)}
+.cart-count{background:var(--gold);color:var(--black);width:18px;height:18px;border-radius:50%;font-size:.6rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+
+/* CONTACT STRIP */
+.contact-strip{background:var(--black2);border-bottom:1px solid rgba(201,168,76,.1);display:flex;align-items:center;justify-content:center;gap:2rem;padding:.7rem 5vw;font-size:.72rem;flex-wrap:wrap;margin-top:65px}
+.contact-item{display:flex;align-items:center;gap:.5rem;color:var(--silver)}
+.contact-item a{color:var(--gold);text-decoration:none}
+
+/* HERO */
+.hero{padding:4rem 5vw 3rem;background:linear-gradient(135deg,#0e0c07,#1a1812,#0e0c07);border-bottom:1px solid rgba(201,168,76,.1);position:relative;overflow:hidden}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(201,168,76,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(201,168,76,.03) 1px,transparent 1px);background-size:50px 50px}
+.hero-content{position:relative;z-index:1;max-width:700px}
+.hero-badge{display:inline-flex;align-items:center;gap:.5rem;font-size:.65rem;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);margin-bottom:1.2rem}
+.hero-badge::before{content:'';width:25px;height:1px;background:var(--gold)}
+.hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(2.5rem,6vw,5rem);font-weight:700;line-height:1;letter-spacing:-.01em;margin-bottom:1rem}
+.hero p{font-size:.88rem;color:var(--muted);line-height:1.8;max-width:480px;margin-bottom:2rem}
+.hero-search{display:flex;gap:0;max-width:500px}
+.hero-search input{flex:1;background:var(--black3);border:1px solid rgba(201,168,76,.2);border-right:none;color:var(--white);padding:.85rem 1.2rem;font-family:'Montserrat',sans-serif;font-size:.85rem;outline:none}
+.hero-search input:focus{border-color:rgba(201,168,76,.5)}
+.hero-search button{background:var(--gold);color:var(--black);border:none;padding:.85rem 1.5rem;font-family:'Montserrat',sans-serif;font-size:.75rem;font-weight:700;letter-spacing:.1em;cursor:pointer;white-space:nowrap}
+.hero-stats{display:flex;gap:3rem;margin-top:2.5rem;padding-top:2rem;border-top:1px solid rgba(201,168,76,.15);flex-wrap:wrap}
+.h-stat-num{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:700}
+.h-stat-label{font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
+
+/* CATEGORIES BAR */
+.cats-bar{background:var(--black2);border-bottom:1px solid rgba(201,168,76,.1);padding:.8rem 5vw;display:flex;gap:.8rem;overflow-x:auto;scrollbar-width:none}
+.cats-bar::-webkit-scrollbar{display:none}
+.cat-pill{background:transparent;border:1px solid rgba(201,168,76,.15);color:var(--muted);padding:.4rem 1rem;font-family:'Montserrat',sans-serif;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;white-space:nowrap;transition:all .2s}
+.cat-pill:hover,.cat-pill.active{border-color:var(--gold);color:var(--gold);background:rgba(201,168,76,.07)}
+
+/* MAIN CONTENT */
+.main{padding:2.5rem 5vw;max-width:1300px;margin:0 auto}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
+.section-title{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:700}
+.see-all{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);text-decoration:none;cursor:pointer;background:none;border:none;font-family:'Montserrat',sans-serif}
+
+/* STORES GRID */
+.stores-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.5rem;margin-bottom:3rem}
+.store-card{background:var(--black2);border:1px solid rgba(201,168,76,.1);overflow:hidden;cursor:pointer;transition:border-color .3s,transform .2s}
+.store-card:hover{border-color:rgba(201,168,76,.4);transform:translateY(-3px)}
+.store-banner{height:120px;display:flex;align-items:center;justify-content:center;font-size:3rem;position:relative}
+.store-badge{position:absolute;top:.5rem;right:.5rem;background:var(--gold);color:var(--black);font-size:.58rem;font-weight:700;letter-spacing:.08em;padding:.2rem .5rem}
+.store-info{padding:1.2rem}
+.store-name{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:700;margin-bottom:.3rem}
+.store-meta{font-size:.72rem;color:var(--muted);display:flex;gap:1rem;flex-wrap:wrap}
+.store-tag{color:var(--gold);font-size:.65rem;letter-spacing:.1em;text-transform:uppercase}
+
+/* PRODUCTS GRID */
+.products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1.2rem;margin-bottom:3rem}
+.product-card{background:var(--black2);border:1px solid rgba(201,168,76,.08);overflow:hidden;transition:border-color .3s,transform .2s}
+.product-card:hover{border-color:rgba(201,168,76,.35);transform:translateY(-2px)}
+.product-img{height:160px;display:flex;align-items:center;justify-content:center;font-size:4rem;background:var(--black3);position:relative}
+.product-store-tag{position:absolute;bottom:.5rem;left:.5rem;background:rgba(0,0,0,.7);border:1px solid rgba(201,168,76,.2);color:var(--gold);font-size:.58rem;letter-spacing:.08em;padding:.2rem .5rem}
+.product-info{padding:1rem}
+.product-name{font-weight:600;font-size:.88rem;margin-bottom:.4rem}
+.product-desc{font-size:.75rem;color:var(--muted);line-height:1.5;margin-bottom:.8rem}
+.product-footer{display:flex;align-items:center;justify-content:space-between}
+.product-price{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:700;color:var(--gold)}
+.add-btn{background:var(--gold);color:var(--black);border:none;width:32px;height:32px;font-size:1.2rem;font-weight:700;cursor:pointer;transition:background .2s;display:flex;align-items:center;justify-content:center}
+.add-btn:hover{background:var(--gold2)}
+.add-btn.added{background:var(--green);color:var(--white)}
+
+/* STORE PAGE */
+.store-page{display:none}
+.store-header{background:var(--black2);border-bottom:1px solid rgba(201,168,76,.1);padding:2rem 5vw;display:flex;align-items:center;gap:2rem;flex-wrap:wrap}
+.store-icon-big{font-size:4rem;background:var(--black3);width:90px;height:90px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(201,168,76,.2)}
+.store-detail h2{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:700}
+.store-detail p{font-size:.82rem;color:var(--muted);margin-top:.4rem;line-height:1.6}
+.back-btn{background:transparent;border:1px solid rgba(201,168,76,.2);color:var(--gold);padding:.5rem 1rem;font-family:'Montserrat',sans-serif;font-size:.7rem;letter-spacing:.1em;cursor:pointer;display:flex;align-items:center;gap:.4rem}
+.back-btn:hover{background:rgba(201,168,76,.08)}
+
+/* CART MODAL */
+.modal-overlay{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.88);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:1rem;opacity:0;pointer-events:none;transition:opacity .3s}
+.modal-overlay.active{opacity:1;pointer-events:all}
+.modal-box{background:var(--black2);border:1px solid rgba(201,168,76,.2);width:100%;max-width:540px;max-height:90vh;overflow-y:auto;position:relative;transform:translateY(20px);transition:transform .3s}
+.modal-overlay.active .modal-box{transform:translateY(0)}
+.modal-head{padding:1.5rem 2rem;border-bottom:1px solid rgba(201,168,76,.1);display:flex;align-items:center;justify-content:space-between}
+.modal-head h3{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:700}
+.modal-close{background:none;border:none;color:var(--muted);font-size:1.4rem;cursor:pointer;transition:color .2s}
+.modal-close:hover{color:var(--gold)}
+.modal-body{padding:1.5rem 2rem}
+
+/* CART ITEMS */
+.cart-item{display:flex;align-items:center;gap:1rem;padding:.8rem 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.cart-item-icon{font-size:2rem;width:50px;height:50px;background:var(--black3);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cart-item-info{flex:1}
+.cart-item-name{font-size:.85rem;font-weight:500}
+.cart-item-store{font-size:.68rem;color:var(--muted);margin-top:.1rem}
+.cart-item-price{font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--gold);font-weight:700}
+.cart-item-qty{display:flex;align-items:center;gap:.5rem}
+.qty-btn{background:var(--black3);border:1px solid rgba(201,168,76,.15);color:var(--white);width:26px;height:26px;cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center;transition:border-color .2s}
+.qty-btn:hover{border-color:var(--gold)}
+.qty-num{font-size:.85rem;min-width:20px;text-align:center}
+.cart-empty{text-align:center;padding:3rem 0;color:var(--muted);font-size:.85rem}
+.cart-total-row{display:flex;justify-content:space-between;align-items:center;padding:1rem 0;border-top:1px solid rgba(201,168,76,.15);margin-top:.5rem}
+.cart-total-label{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.cart-total-amount{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:700;color:var(--gold)}
+
+/* CHECKOUT FORM */
+.checkout-section{margin-top:1.5rem;border-top:1px solid rgba(201,168,76,.1);padding-top:1.5rem}
+.checkout-title{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.form-group{margin-bottom:.9rem}
+.form-group label{display:block;font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin-bottom:.4rem}
+.form-group input,.form-group select,.form-group textarea{width:100%;background:var(--black3);border:1px solid rgba(201,168,76,.12);color:var(--white);padding:.7rem .9rem;font-family:'Montserrat',sans-serif;font-size:.82rem;outline:none;transition:border-color .2s;appearance:none}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:rgba(201,168,76,.45)}
+.form-group select option{background:#1a1a1a}
+.checkout-btn{width:100%;background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--black);border:none;padding:1rem;font-family:'Montserrat',sans-serif;font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;font-weight:700;cursor:pointer;transition:opacity .2s,transform .15s;margin-top:.5rem}
+.checkout-btn:hover{opacity:.88;transform:translateY(-1px)}
+.checkout-btn:disabled{opacity:.5;transform:none;cursor:not-allowed}
+.form-error{color:var(--red);font-size:.72rem;margin-top:.3rem;text-align:center}
+
+/* SUCCESS */
+.success-screen{text-align:center;padding:2.5rem 1rem}
+.success-icon{font-size:3.5rem;margin-bottom:1rem}
+.success-title{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:700;margin-bottom:.8rem}
+.success-sub{font-size:.82rem;color:var(--muted);line-height:1.8;margin-bottom:.5rem}
+.order-ref{font-size:.72rem;color:var(--gold);letter-spacing:.15em;margin-bottom:1.5rem}
+.close-success-btn{background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--black);border:none;padding:.8rem 2rem;font-family:'Montserrat',sans-serif;font-size:.75rem;letter-spacing:.15em;font-weight:700;cursor:pointer}
+
+/* FOOTER */
+footer{background:var(--black);border-top:1px solid rgba(201,168,76,.12);padding:3rem 5vw 2rem;margin-top:4rem}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:3rem;margin-bottom:2rem}
+@media(max-width:600px){.footer-grid{grid-template-columns:1fr}}
+.footer-logo{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:700;letter-spacing:.2em;margin-bottom:.8rem}
+.footer-desc{font-size:.78rem;color:var(--muted);line-height:1.7}
+.footer-col h4{font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem}
+.footer-col ul{list-style:none;display:flex;flex-direction:column;gap:.5rem}
+.footer-col ul li a{font-size:.78rem;color:var(--muted);text-decoration:none;transition:color .2s}
+.footer-col ul li a:hover{color:var(--silver)}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.05);padding-top:1.5rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;font-size:.7rem;color:rgba(136,136,136,.5);letter-spacing:.05em}
+
+/* WA FLOAT */
+.wa-float{position:fixed;bottom:2rem;right:2rem;z-index:400;width:52px;height:52px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;font-size:1.5rem;box-shadow:0 4px 20px rgba(37,211,102,.4);text-decoration:none;transition:transform .2s}
+.wa-float:hover{transform:scale(1.1)}
+
+/* LOADER */
+.loader{display:flex;align-items:center;justify-content:center;padding:3rem;color:var(--muted);font-size:.82rem;letter-spacing:.1em}
+.spinner{width:18px;height:18px;border:2px solid rgba(201,168,76,.2);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite;margin-right:.7rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+@media(max-width:768px){
+  .nav-link{display:none}
+  .form-row{grid-template-columns:1fr}
+  .hero-stats{gap:1.5rem}
+}
+</style>
+</head>
+<body>
+
+<!-- WHATSAPP FLOAT -->
+<a class="wa-float" href="https://wa.me/254757011682" target="_blank" title="Chat with us">💬</a>
+
+<!-- CART MODAL -->
+<div id="cart-modal" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3><span class="gold-text">Your</span> Cart</h3>
+      <button class="modal-close" onclick="closeCart()">✕</button>
+    </div>
+    <div class="modal-body" id="cart-body">
+      <!-- filled by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- PARTNER MODAL -->
+<div id="partner-modal" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3><span class="gold-text">Partner</span> With Us</h3>
+      <button class="modal-close" onclick="closeModal('partner-modal')">✕</button>
+    </div>
+    <div class="modal-body2" id="partner-content">
+      <p class="modal-sub">List your store on KHALIFEE and reach thousands of customers across Kajiado. Free to join.</p>
+      <div class="form-row">
+        <div class="form-group"><label>Your Name</label><input type="text" id="p-name" placeholder="Full name"/></div>
+        <div class="form-group"><label>Phone Number</label><input type="tel" id="p-phone" placeholder="07XX XXX XXX"/></div>
+      </div>
+      <div class="form-group"><label>Business Name</label><input type="text" id="p-business" placeholder="e.g. Mama Njeri's Kitchen"/></div>
+      <div class="form-group">
+        <label>Business Type</label>
+        <select id="p-type">
+          <option value="">— Select type —</option>
+          <option>Restaurant / Food</option><option>Grocery / Supermarket</option>
+          <option>Pharmacy</option><option>Electronics</option>
+          <option>Fashion / Clothing</option><option>Beauty & Care</option><option>Other</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Location / Area</label><input type="text" id="p-location" placeholder="e.g. Ngong Town, near Total Petrol"/></div>
+      <div class="form-group"><label>Tell us about your business</label><textarea id="p-about" style="background:var(--black3);border:1px solid rgba(201,168,76,.12);color:var(--white);width:100%;padding:.7rem .9rem;font-family:Montserrat,sans-serif;font-size:.82rem;outline:none;min-height:80px;resize:vertical" placeholder="What do you sell? How long in business?"></textarea></div>
+      <div class="form-err" id="p-err"></div>
+      <button class="modal-submit" id="p-btn" onclick="submitPartner()">Send Application →</button>
+      <p class="modal-note">We'll contact you within 24 hours to onboard your store.</p>
+    </div>
+  </div>
+</div>
+
+<!-- RIDER MODAL -->
+<div id="rider-modal" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3><span class="gold-text">Ride</span> With Us</h3>
+      <button class="modal-close" onclick="closeModal('rider-modal')">✕</button>
+    </div>
+    <div class="modal-body2" id="rider-content">
+      <p class="modal-sub">Earn great income delivering across Kajiado on your own schedule. Join the KHALIFEE fleet.</p>
+      <div class="form-row">
+        <div class="form-group"><label>Full Name</label><input type="text" id="r-name" placeholder="Full name"/></div>
+        <div class="form-group"><label>Phone Number</label><input type="tel" id="r-phone" placeholder="07XX XXX XXX"/></div>
+      </div>
+      <div class="form-group">
+        <label>Vehicle Type</label>
+        <select id="r-vehicle">
+          <option value="">— Your vehicle —</option>
+          <option>Motorcycle (Boda)</option><option>Bicycle</option><option>Car / Tuktuk</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Area you operate in</label><input type="text" id="r-area" placeholder="e.g. Ongata Rongai, Ngong"/></div>
+      <div class="form-group"><label>Any delivery experience? (optional)</label><textarea id="r-exp" style="background:var(--black3);border:1px solid rgba(201,168,76,.12);color:var(--white);width:100%;padding:.7rem .9rem;font-family:Montserrat,sans-serif;font-size:.82rem;outline:none;min-height:70px;resize:vertical" placeholder="Previous delivery work, years of experience..."></textarea></div>
+      <div class="form-err" id="r-err"></div>
+      <button class="modal-submit" id="r-btn" onclick="submitRider()">Apply Now →</button>
+      <p class="modal-note">We'll WhatsApp you within 24 hours with next steps.</p>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a class="logo" href="#" onclick="showHome()"><span class="gold-text">KHALI</span>FEE</a>
+  <div class="nav-right">
+    <a class="nav-link" href="#stores" onclick="showHome()">Stores</a>
+    <a class="nav-link" href="#products" onclick="showHome()">Products</a>
+    <a class="nav-link" href="#" onclick="openModal('partner-modal')">Partner</a>
+    <a class="nav-link" href="#" onclick="openModal('rider-modal')">Ride With Us</a>
+    <a class="nav-link" href="https://wa.me/254757011682" target="_blank">Contact</a>
+    <button class="cart-btn" onclick="openCart()">
+      🛒 Cart <span class="cart-count" id="cart-count">0</span>
+    </button>
+  </div>
+</nav>
+
+<!-- CONTACT STRIP -->
+<div class="contact-strip">
+  <div class="contact-item">📞 <a href="tel:+254757011682">+254 757 011 682</a></div>
+  <div class="contact-item">📍 Kajiado County, Kenya</div>
+  <div class="contact-item">⏰ 7am – 10pm daily</div>
+  <div class="contact-item">🚀 Avg delivery: 30 min</div>
+</div>
+
+<!-- HOME PAGE -->
+<div id="home-page">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-content">
+      <div class="hero-badge">Kajiado's #1 Delivery Marketplace</div>
+      <h1><span class="gold-text">Shop local.</span><br><span class="silver-text">Delivered fast.</span></h1>
+      <p>Browse products from hundreds of local stores across Kajiado — food, groceries, electronics, fashion and more. We deliver straight to your door.</p>
+      <div class="hero-search">
+        <input type="text" id="search-input" placeholder="Search products, stores, categories..." oninput="handleSearch()"/>
+        <button onclick="handleSearch()">Search</button>
+      </div>
+      <div class="hero-stats">
+        <div><div class="h-stat-num gold-text">500+</div><div class="h-stat-label">Products Listed</div></div>
+        <div><div class="h-stat-num silver-text">50+</div><div class="h-stat-label">Partner Stores</div></div>
+        <div><div class="h-stat-num gold-text">30min</div><div class="h-stat-label">Avg Delivery</div></div>
+        <div><div class="h-stat-num silver-text">4.9★</div><div class="h-stat-label">Rating</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CATEGORY PILLS -->
+  <div class="cats-bar">
+    <button class="cat-pill active" onclick="filterCat('all',this)">🌟 All</button>
+    <button class="cat-pill" onclick="filterCat('Food & Drinks',this)">🍔 Food & Drinks</button>
+    <button class="cat-pill" onclick="filterCat('Groceries',this)">🛒 Groceries</button>
+    <button class="cat-pill" onclick="filterCat('Pharmacy',this)">💊 Pharmacy</button>
+    <button class="cat-pill" onclick="filterCat('Electronics',this)">📱 Electronics</button>
+    <button class="cat-pill" onclick="filterCat('Fashion',this)">👗 Fashion</button>
+    <button class="cat-pill" onclick="filterCat('Beauty',this)">🧴 Beauty</button>
+    <button class="cat-pill" onclick="filterCat('Home',this)">🏠 Home & Living</button>
+    <button class="cat-pill" onclick="filterCat('Flowers',this)">🌸 Flowers & Gifts</button>
+  </div>
+
+  <div class="main">
+    <!-- STORES -->
+    <div id="stores">
+      <div class="section-header">
+        <h2 class="section-title">🏪 <span class="gold-text">Partner</span> Stores</h2>
+      </div>
+      <div class="stores-grid" id="stores-grid">
+        <div class="loader"><span class="spinner"></span>Loading stores...</div>
+      </div>
+    </div>
+
+    <!-- PRODUCTS -->
+    <div id="products">
+      <div class="section-header">
+        <h2 class="section-title" id="products-title">✨ <span class="gold-text">Featured</span> Products</h2>
+      </div>
+      <div class="products-grid" id="products-grid">
+        <div class="loader"><span class="spinner"></span>Loading products...</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end home-page -->
+
+<!-- STORE PAGE -->
+<div id="store-page" class="store-page">
+  <div class="store-header" id="store-header"></div>
+  <div class="main">
+    <div class="section-header" style="margin-top:1rem">
+      <h2 class="section-title" id="store-products-title"><span class="gold-text">Products</span></h2>
+      <button class="back-btn" onclick="showHome()">← Back to all stores</button>
+    </div>
+    <div class="products-grid" id="store-products-grid"></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-logo"><span class="gold-text">KHALI</span>FEE</div>
+      <p class="footer-desc">Kajiado's premium delivery marketplace. Connecting local stores with customers across the county.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <ul>
+        <li><a href="#" onclick="showHome()">Home</a></li>
+        <li><a href="#stores">Stores</a></li>
+        <li><a href="#products">Products</a></li>
+        <li><a href="https://wa.me/254757011682" target="_blank">Contact Us</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>For Business</h4>
+      <ul>
+        <li><a href="#" onclick="openModal('partner-modal')">List Your Store</a></li>
+        <li><a href="#" onclick="openModal('rider-modal')">Become a Rider</a></li>
+        <li><a href="tel:+254757011682">Call Us</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 KHALIFEE. All rights reserved. Kajiado, Kenya.</span>
+    <span>Built with ❤️ for Kajiado</span>
+  </div>
+</footer>
+
+<script>
+// ─── CONFIG ──────────────────────────────────────────────
+const SUPABASE_URL  = 'https://yzlnegbmnddbizqxvajw.supabase.co';
+const SUPABASE_KEY  = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl6bG5lZ2JtbmRkYml6cXh2YWp3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc2NDI2NjMsImV4cCI6MjA5MzIxODY2M30.Srh3-OBEqBBHyUnC93hl47yBN8rS173H6BhyHeMe0VE';
+const EJS_SERVICE   = 'service_915161e';
+const EJS_TEMPLATE  = 'template_80e6llm';
+const EJS_PUBKEY    = 'nrcQlryV1gHgH5Y75';
+const OWNER_PHONE   = '254757011682';
+// ─────────────────────────────────────────────────────────
+emailjs.init(EJS_PUBKEY);
+
+// ─── SAMPLE DATA (used until stores add real products via admin) ──
+const SAMPLE_STORES = [
+  {id:'s1', name:"Mama Njeri's Kitchen", category:'Food & Drinks', area:'Ongata Rongai', icon:'🍲', desc:'Authentic Kenyan home-cooked meals. Ugali, nyama choma, pilau and more.', rating:'4.9', time:'20 min', badge:'Popular'},
+  {id:'s2', name:'Rongai Fresh Mart',    category:'Groceries',     area:'Ongata Rongai', icon:'🛒', desc:'Fresh vegetables, fruits, grains and household essentials at great prices.', rating:'4.8', time:'25 min', badge:'Top Rated'},
+  {id:'s3', name:'Ngong Pharmacy Plus',  category:'Pharmacy',      area:'Ngong Town',    icon:'💊', desc:'Medicines, supplements, baby care and health products. Licensed pharmacy.', rating:'4.9', time:'30 min', badge:'Trusted'},
+  {id:'s4', name:'TechHub Kajiado',      category:'Electronics',   area:'Kajiado Town',  icon:'📱', desc:'Phones, accessories, chargers, earphones and electronics at fair prices.', rating:'4.7', time:'40 min', badge:''},
+  {id:'s5', name:'Kitengela Fashion',    category:'Fashion',       area:'Kitengela',     icon:'👗', desc:'Latest fashion for men and women. Clothes, shoes, bags and accessories.', rating:'4.8', time:'35 min', badge:'New'},
+  {id:'s6', name:'Bloom Flowers Ngong',  category:'Flowers',       area:'Ngong Town',    icon:'🌸', desc:'Beautiful bouquets, gift hampers and decorative plants for all occasions.', rating:'5.0', time:'30 min', badge:''},
+];
+
+const SAMPLE_PRODUCTS = [
+  {id:'p1', storeId:'s1', storeName:"Mama Njeri's Kitchen", name:'Nyama Choma (500g)', desc:'Tender grilled beef with kachumbari and ugali', price:350, icon:'🥩', category:'Food & Drinks'},
+  {id:'p2', storeId:'s1', storeName:"Mama Njeri's Kitchen", name:'Pilau (Full Plate)', desc:'Fragrant spiced rice with beef, served with salad', price:250, icon:'🍛', category:'Food & Drinks'},
+  {id:'p3', storeId:'s1', storeName:"Mama Njeri's Kitchen", name:'Ugali & Sukuma Wiki', desc:'Classic Kenyan meal with vegetables and beef', price:150, icon:'🍽️', category:'Food & Drinks'},
+  {id:'p4', storeId:'s1', storeName:"Mama Njeri's Kitchen", name:'Chapati (5 pcs)', desc:'Soft homemade chapati, freshly made', price:100, icon:'🫓', category:'Food & Drinks'},
+  {id:'p5', storeId:'s2', storeName:'Rongai Fresh Mart', name:'Tomatoes (1kg)', desc:'Fresh ripe tomatoes, farm direct', price:80, icon:'🍅', category:'Groceries'},
+  {id:'p6', storeId:'s2', storeName:'Rongai Fresh Mart', name:'Unga wa Ugali (2kg)', desc:'Premium grade maize flour', price:160, icon:'🌽', category:'Groceries'},
+  {id:'p7', storeId:'s2', storeName:'Rongai Fresh Mart', name:'Cooking Oil (1L)', desc:'Pure vegetable cooking oil', price:220, icon:'🫙', category:'Groceries'},
+  {id:'p8', storeId:'s2', storeName:'Rongai Fresh Mart', name:'Sugar (2kg)', desc:'White refined sugar', price:280, icon:'🧂', category:'Groceries'},
+  {id:'p9', storeId:'s3', storeName:'Ngong Pharmacy Plus', name:'Paracetamol (24 tabs)', desc:'Pain and fever relief tablets', price:50, icon:'💊', category:'Pharmacy'},
+  {id:'p10',storeId:'s3', storeName:'Ngong Pharmacy Plus', name:'Vitamin C (30 tabs)', desc:'Immune support supplement', price:180, icon:'🍊', category:'Pharmacy'},
+  {id:'p11',storeId:'s4', storeName:'TechHub Kajiado', name:'Phone Charger (USB-C)', desc:'Fast charging cable, 1m', price:350, icon:'🔌', category:'Electronics'},
+  {id:'p12',storeId:'s4', storeName:'TechHub Kajiado', name:'Earphones (Wired)', desc:'Clear sound quality earphones with mic', price:450, icon:'🎧', category:'Electronics'},
+  {id:'p13',storeId:'s5', storeName:'Kitengela Fashion', name:"Men's T-Shirt", desc:'Cotton blend, various colours available', price:600, icon:'👕', category:'Fashion'},
+  {id:'p14',storeId:'s5', storeName:'Kitengela Fashion', name:"Women's Dress", desc:'Elegant casual dress, S-XL available', price:1200, icon:'👗', category:'Fashion'},
+  {id:'p15',storeId:'s6', storeName:'Bloom Flowers Ngong', name:'Rose Bouquet (12 roses)', desc:'Fresh red roses, beautifully wrapped', price:800, icon:'🌹', category:'Flowers'},
+  {id:'p16',storeId:'s6', storeName:'Bloom Flowers Ngong', name:'Gift Hamper', desc:'Mixed flowers with chocolates and card', price:1500, icon:'🎁', category:'Flowers'},
+];
+
+// ─── STATE ───────────────────────────────────────────────
+let cart = JSON.parse(localStorage.getItem('khalifee_cart') || '[]');
+let currentCat = 'all';
+let currentSearch = '';
+let stores = SAMPLE_STORES;
+let products = SAMPLE_PRODUCTS;
+
+// ─── INIT ────────────────────────────────────────────────
+window.onload = function() {
+  renderStores();
+  renderProducts();
+  updateCartCount();
+  loadFromSupabase(); // load real data if available
+};
+
+async function loadFromSupabase() {
+  try {
+    const [stRes, prRes] = await Promise.all([
+      fetch(`${SUPABASE_URL}/rest/v1/stores?order=name`, {headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`}}),
+      fetch(`${SUPABASE_URL}/rest/v1/products?order=name`, {headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`}})
+    ]);
+    if (stRes.ok) {
+      const d = await stRes.json();
+      if(d.length) {
+        const normalized = d.map(s=>({
+          ...s,
+          desc: s.description||s.desc||'',
+          time: s.delivery_time||s.time||'30 min',
+          icon: s.icon||'🏪'
+        }));
+        stores = [...SAMPLE_STORES, ...normalized];
+      }
+    }
+    if (prRes.ok) {
+      const d = await prRes.json();
+      if(d.length) {
+        const normalized = d.map(p=>({
+          ...p,
+          storeName: p.store_name||p.storeName||'',
+          storeId:   String(p.store_id||p.storeId||''),
+          desc:      p.description||p.desc||'',
+          icon:      p.icon||'📦'
+        }));
+        products = [...SAMPLE_PRODUCTS, ...normalized];
+      }
+    }
+    renderStores();
+    renderProducts();
+  } catch(e) { /* use sample data */ }
+}
+
+// ─── RENDER STORES ───────────────────────────────────────
+function renderStores() {
+  const filtered = stores.filter(s => {
+    const matchCat = currentCat==='all' || s.category===currentCat || s.category.includes(currentCat);
+    const matchSearch = !currentSearch || s.name.toLowerCase().includes(currentSearch) || s.area.toLowerCase().includes(currentSearch) || s.category.toLowerCase().includes(currentSearch);
+    return matchCat && matchSearch;
+  });
+
+  document.getElementById('stores-grid').innerHTML = filtered.length ? filtered.map(s => `
+    <div class="store-card" onclick="openStore('${s.id||s.name}')">
+      <div class="store-banner" style="background:linear-gradient(135deg,#1a1812,#111);overflow:hidden;padding:0">
+        ${renderIcon(s.icon)}
+        ${s.badge ? `<div class="store-badge">${s.badge}</div>` : ''}
+      </div>
+      <div class="store-info">
+        <div class="store-tag">${s.category}</div>
+        <div class="store-name">${s.name}</div>
+        <div class="store-meta">
+          <span>📍 ${s.area}</span>
+          <span>⏱ ${s.time||s.delivery_time||"30 min"}</span>
+          <span>⭐ ${s.rating||"5.0"}</span>
+        </div>
+      </div>
+    </div>`).join('') : `<div class="loader">No stores found for this category</div>`;
+}
+
+// ─── RENDER PRODUCTS ─────────────────────────────────────
+function renderProducts(storeFilter=null) {
+  let filtered = storeFilter
+    ? products.filter(p => String(p.storeId||p.store_id)===String(storeFilter))
+    : products.filter(p => {
+        const matchCat = currentCat==='all' || p.category===currentCat || p.category.includes(currentCat);
+        const matchSearch = !currentSearch || (p.name||'').toLowerCase().includes(currentSearch) || (p.storeName||p.store_name||'').toLowerCase().includes(currentSearch) || (p.desc||p.description||'').toLowerCase().includes(currentSearch);
+        return matchCat && matchSearch;
+      });
+
+  const gridId = storeFilter ? 'store-products-grid' : 'products-grid';
+  document.getElementById(gridId).innerHTML = filtered.length ? filtered.map(p => `
+    <div class="product-card">
+      <div class="product-img" style="overflow:hidden;padding:0">
+        ${renderProductIcon(p.icon)}
+        <div class="product-store-tag">${p.storeName||p.store_name||""}</div>
+      </div>
+      <div class="product-info">
+        <div class="product-name">${p.name}</div>
+        <div class="product-desc">${p.desc||p.description||""}</div>
+        <div class="product-footer">
+          <div class="product-price">KES ${p.price||0}</div>
+          <button class="add-btn" data-id="${p.id}" onclick="addToCart('${p.id}')">+</button>
+        </div>
+      </div>
+    </div>`).join('') : `<div class="loader">No products found</div>`;
+}
+
+// ─── STORE PAGE ──────────────────────────────────────────
+function openStore(storeId) {
+  const store = stores.find(s=>String(s.id)===String(storeId)||s.name===storeId);
+  if (!store) return;
+  document.getElementById('home-page').style.display='none';
+  document.getElementById('store-page').style.display='block';
+  document.getElementById('store-header').innerHTML = `
+    <button class="back-btn" onclick="showHome()">← All Stores</button>
+    <div class="store-icon-big" style="overflow:hidden;padding:0;font-size:3rem">${renderIcon(store.icon)}</div>
+    <div class="store-detail">
+      <div style="font-size:.68rem;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin-bottom:.3rem">${store.category} · ${store.area}</div>
+      <h2>${store.name}</h2>
+      <p>${store.desc||store.description||""}</p>
+      <div style="display:flex;gap:1.5rem;margin-top:.8rem;font-size:.75rem;color:var(--muted)">
+        <span>⏱ ${store.time||store.delivery_time||"30 min"} delivery</span>
+        <span>⭐ ${store.rating} rating</span>
+      </div>
+    </div>`;
+  document.getElementById('store-products-title').innerHTML = `Products from <span class="gold-text">${store.name}</span>`;
+  renderProducts(storeId);
+  window.scrollTo(0,0);
+}
+
+function showHome() {
+  document.getElementById('home-page').style.display='block';
+  document.getElementById('store-page').style.display='none';
+}
+
+// ─── FILTER / SEARCH ─────────────────────────────────────
+function filterCat(cat, btn) {
+  currentCat = cat;
+  document.querySelectorAll('.cat-pill').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderStores();
+  renderProducts();
+}
+
+function handleSearch() {
+  currentSearch = document.getElementById('search-input').value.toLowerCase();
+  renderStores();
+  renderProducts();
+  document.getElementById('products-title').innerHTML = currentSearch
+    ? `Results for <span class="gold-text">"${currentSearch}"</span>`
+    : `✨ <span class="gold-text">Featured</span> Products`;
+}
+
+// ─── CART ────────────────────────────────────────────────
+function addToCart(productId) {
+  const product = products.find(p=>String(p.id)===String(productId));
+  if (!product) return;
+  const existing = cart.find(c=>String(c.id)===String(productId));
+  if (existing) { existing.qty += 1; }
+  else { cart.push({...product, qty:1}); }
+  saveCart();
+  updateCartCount();
+
+  // Flash the button green
+  const btn = document.querySelector(`[data-id='${productId}']`);
+  if (btn) { btn.textContent='✓'; btn.classList.add('added'); setTimeout(()=>{btn.textContent='+';btn.classList.remove('added');},1000); }
+}
+
+function removeFromCart(productId) {
+  cart = cart.filter(c=>String(c.id)!==String(productId));
+  saveCart();
+  updateCartCount();
+  renderCartBody();
+}
+
+function changeQty(productId, delta) {
+  const item = cart.find(c=>String(c.id)===String(productId));
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) removeFromCart(productId);
+  else { saveCart(); renderCartBody(); }
+  updateCartCount();
+}
+
+function saveCart() { localStorage.setItem('khalifee_cart', JSON.stringify(cart)); }
+
+function updateCartCount() {
+  const total = cart.reduce((s,c)=>s+c.qty,0);
+  document.getElementById('cart-count').textContent = total;
+}
+
+function cartTotal() { return cart.reduce((s,c)=>s+(c.price*c.qty),0); }
+
+function openCart() {
+  renderCartBody();
+  document.getElementById('cart-modal').classList.add('active');
+  document.body.style.overflow='hidden';
+}
+
+function closeCart() {
+  document.getElementById('cart-modal').classList.remove('active');
+  document.body.style.overflow='';
+}
+
+document.getElementById('cart-modal').addEventListener('click', e => { if(e.target===document.getElementById('cart-modal')) closeCart(); });
+
+function renderCartBody() {
+  const body = document.getElementById('cart-body');
+  if (!cart.length) {
+    body.innerHTML = `
+      <div class="cart-empty">
+        <div style="font-size:3rem;margin-bottom:1rem">🛒</div>
+        <p>Your cart is empty</p>
+        <p style="font-size:.75rem;margin-top:.5rem">Browse stores and add products to get started</p>
+      </div>`;
+    return;
+  }
+
+  const itemsHtml = cart.map(item => `
+    <div class="cart-item">
+      <div class="cart-item-icon" style="overflow:hidden;padding:0">${item.icon&&item.icon.startsWith("http")?`<img src="${item.icon}" style="width:100%;height:100%;object-fit:cover"/>`:item.icon||"📦"}</div>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${item.name}</div>
+        <div class="cart-item-store">${item.storeName}</div>
+        <div class="cart-item-price">KES ${item.price * item.qty}</div>
+      </div>
+      <div class="cart-item-qty">
+        <button class="qty-btn" onclick="changeQty('${item.id}',-1)">−</button>
+        <span class="qty-num">${item.qty}</span>
+        <button class="qty-btn" onclick="changeQty('${item.id}',1)">+</button>
+      </div>
+    </div>`).join('');
+
+  body.innerHTML = `
+    ${itemsHtml}
+    <div class="cart-total-row">
+      <span class="cart-total-label">Total</span>
+      <span class="cart-total-amount">KES ${cartTotal()}</span>
+    </div>
+    <div class="checkout-section">
+      <div class="checkout-title">Delivery Details</div>
+      <div class="form-row">
+        <div class="form-group"><label>Your Name</label><input type="text" id="c-name" placeholder="Full name"/></div>
+        <div class="form-group"><label>Phone Number</label><input type="tel" id="c-phone" placeholder="07XX XXX XXX"/></div>
+      </div>
+      <div class="form-group">
+        <label>Delivery Area</label>
+        <select id="c-area">
+          <option value="">— Select area —</option>
+          <option>Ongata Rongai</option><option>Ngong Town</option><option>Kitengela</option>
+          <option>Kajiado Town</option><option>Kiserian</option><option>Isinya</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Delivery Address</label><input type="text" id="c-address" placeholder="Estate, house number, landmark"/></div>
+      <div class="form-group">
+        <label>Payment Method</label>
+        <select id="c-payment"><option>M-Pesa</option><option>Cash on Delivery</option><option>Card</option></select>
+      </div>
+      <div class="form-error" id="checkout-error"></div>
+      <button class="checkout-btn" id="checkout-btn" onclick="placeOrder()">Place Order — KES ${cartTotal()} →</button>
+    </div>`;
+}
+
+// ─── PLACE ORDER ─────────────────────────────────────────
+async function placeOrder() {
+  const name    = document.getElementById('c-name')?.value.trim();
+  const phone   = document.getElementById('c-phone')?.value.trim();
+  const area    = document.getElementById('c-area')?.value;
+  const address = document.getElementById('c-address')?.value.trim();
+  const payment = document.getElementById('c-payment')?.value;
+  const errEl   = document.getElementById('checkout-error');
+
+  if (!name||!phone||!area||!address) { errEl.textContent='⚠️ Please fill in all delivery details.'; return; }
+  errEl.textContent='';
+
+  const btn = document.getElementById('checkout-btn');
+  btn.textContent='Placing your order...'; btn.disabled=true;
+
+  // Build order summary
+  const itemsSummary = cart.map(c=>`${c.name} x${c.qty} (KES ${c.price*c.qty}) — ${c.storeName||c.store_name||''}`).join('\n');
+  const total = cartTotal();
+  const orderId = Math.floor(Math.random()*90000+10000);
+  const orderTime = new Date().toLocaleString('en-KE',{timeZone:'Africa/Nairobi'});
+
+  const orderData = {
+    customer_name:    name,
+    customer_phone:   phone,
+    delivery_area:    area,
+    delivery_address: address,
+    payment_method:   payment,
+    order_details:    itemsSummary,
+    total_amount:     total,
+    status:           'new',
+    created_at:       new Date().toISOString()
+  };
+
+  // 1. Save to Supabase
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/orders`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`,'Prefer':'return=representation'},
+      body: JSON.stringify(orderData)
+    });
+    const saved = await res.json();
+    if (saved[0]?.id) orderData.id = saved[0].id;
+  } catch(e) { console.error('DB:', e); }
+
+  // 2. Send email to owner AUTOMATICALLY — no action from customer
+  try {
+    await emailjs.send(EJS_SERVICE, EJS_TEMPLATE, {
+      order_id:         String(orderData.id || orderId),
+      customer_name:    name,
+      customer_phone:   phone,
+      delivery_area:    area,
+      delivery_address: address,
+      payment_method:   payment,
+      order_details:    itemsSummary,
+      total_amount:     `KES ${total}`,
+      order_time:       orderTime,
+      category:         'Marketplace Order'
+    });
+  } catch(e) { console.error('Email:', e); }
+
+  // 3. Clear cart
+  cart = [];
+  saveCart();
+  updateCartCount();
+
+  // 4. Show success — no WhatsApp redirect
+  document.getElementById('cart-body').innerHTML = `
+    <div class="success-screen">
+      <div class="success-icon">✅</div>
+      <div class="success-title"><span class="gold-text">Order Placed!</span></div>
+      <div class="order-ref">ORDER #${orderData.id || orderId}</div>
+      <p class="success-sub">Thank you <strong style="color:#fafafa">${name}</strong>!</p>
+      <p class="success-sub">Your order has been received. Our team will call you on <strong style="color:#fafafa">${phone}</strong> within 5 minutes to confirm and give you a delivery time.</p>
+      <p class="success-sub" style="margin-top:.8rem">📦 Total: <strong style="color:var(--gold)">KES ${total}</strong> · Payment: ${payment}</p>
+      <br/>
+      <button class="close-success-btn" onclick="closeCart()">Continue Shopping</button>
+    </div>`;
+}
+
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeCart(); });
+
+
+// ─── ICON HELPER ─────────────────────────────────────────
+function renderIcon(icon, cls=''){
+  if(!icon) return '<span style="font-size:3rem">🏪</span>';
+  // If it's a URL (starts with http or /)
+  if(icon.startsWith('http')||icon.startsWith('/')){
+    return `<img src="${icon}" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.parentElement.innerHTML='🏪'" class="${cls}"/>`;
+  }
+  // Otherwise it's an emoji
+  return `<span>${icon}</span>`;
+}
+function renderProductIcon(icon){
+  if(!icon) return '<span style="font-size:4rem">📦</span>';
+  if(icon.startsWith('http')||icon.startsWith('/')){
+    return `<img src="${icon}" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.parentElement.innerHTML='📦'"/>`;
+  }
+  return `<span>${icon}</span>`;
+}
+
+// ─── MODAL HELPERS ───────────────────────────────────────
+function openModal(id){ document.getElementById(id).classList.add('active'); document.body.style.overflow='hidden'; }
+function closeModal(id){ document.getElementById(id).classList.remove('active'); document.body.style.overflow=''; }
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') document.querySelectorAll('.modal-overlay.active').forEach(m=>m.classList.remove('active')); });
+document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('active');}));
+
+// ─── PARTNER SUBMIT ──────────────────────────────────────
+async function submitPartner(){
+  const name=document.getElementById('p-name').value.trim();
+  const phone=document.getElementById('p-phone').value.trim();
+  const business=document.getElementById('p-business').value.trim();
+  const type=document.getElementById('p-type').value;
+  const location=document.getElementById('p-location').value.trim();
+  const about=document.getElementById('p-about').value.trim();
+  const err=document.getElementById('p-err');
+  if(!name||!phone||!business||!type||!location){err.textContent='Please fill in all required fields.';return;}
+  err.textContent='';
+  const btn=document.getElementById('p-btn');
+  btn.textContent='Sending...';btn.disabled=true;
+  try{
+    await fetch(`${SUPABASE_URL}/rest/v1/partner_applications`,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`,'Prefer':'return=minimal'},body:JSON.stringify({name,phone,business_name:business,business_type:type,location,about,created_at:new Date().toISOString()})});
+  }catch(e){console.error(e);}
+  try{
+    await emailjs.send(EJS_SERVICE,EJS_TEMPLATE,{order_id:'PARTNER',customer_name:name,customer_phone:phone,delivery_area:location,category:'Partner Application',order_details:`Business: ${business}\nType: ${type}\nAbout: ${about}`,delivery_address:location,payment_method:'N/A',order_time:new Date().toLocaleString('en-KE',{timeZone:'Africa/Nairobi'})});
+  }catch(e){console.error(e);}
+  document.getElementById('partner-content').innerHTML=`<div style="text-align:center;padding:2rem 0"><div style="font-size:3rem;margin-bottom:1rem">🤝</div><div style="font-family:Cormorant Garamond,serif;font-size:1.8rem;font-weight:700;margin-bottom:.8rem"><span class="gold-text">Application Received!</span></div><p style="color:#888;font-size:.85rem;line-height:1.8">Thank you <strong style="color:#fafafa">${name}</strong>! We've received your application for <strong style="color:#fafafa">${business}</strong>.<br/>Our team will contact you on <strong style="color:#fafafa">${phone}</strong> within 24 hours.</p></div>`;
+}
+
+// ─── RIDER SUBMIT ────────────────────────────────────────
+async function submitRider(){
+  const name=document.getElementById('r-name').value.trim();
+  const phone=document.getElementById('r-phone').value.trim();
+  const vehicle=document.getElementById('r-vehicle').value;
+  const area=document.getElementById('r-area').value.trim();
+  const exp=document.getElementById('r-exp').value.trim();
+  const err=document.getElementById('r-err');
+  if(!name||!phone||!vehicle||!area){err.textContent='Please fill in all required fields.';return;}
+  err.textContent='';
+  const btn=document.getElementById('r-btn');
+  btn.textContent='Sending...';btn.disabled=true;
+  try{
+    await fetch(`${SUPABASE_URL}/rest/v1/rider_applications`,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`,'Prefer':'return=minimal'},body:JSON.stringify({name,phone,vehicle_type:vehicle,area,experience:exp,created_at:new Date().toISOString()})});
+  }catch(e){console.error(e);}
+  try{
+    await emailjs.send(EJS_SERVICE,EJS_TEMPLATE,{order_id:'RIDER',customer_name:name,customer_phone:phone,delivery_area:area,category:'Rider Application',order_details:`Vehicle: ${vehicle}\nExperience: ${exp||'None'}`,delivery_address:area,payment_method:'N/A',order_time:new Date().toLocaleString('en-KE',{timeZone:'Africa/Nairobi'})});
+  }catch(e){console.error(e);}
+  document.getElementById('rider-content').innerHTML=`<div style="text-align:center;padding:2rem 0"><div style="font-size:3rem;margin-bottom:1rem">🏍️</div><div style="font-family:Cormorant Garamond,serif;font-size:1.8rem;font-weight:700;margin-bottom:.8rem"><span class="gold-text">Application Received!</span></div><p style="color:#888;font-size:.85rem;line-height:1.8">Welcome <strong style="color:#fafafa">${name}</strong>! We'll WhatsApp you on <strong style="color:#fafafa">${phone}</strong> within 24 hours with next steps.</p></div>`;
+}
+
+</script>
+</body>
+</html>

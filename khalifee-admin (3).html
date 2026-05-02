@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>KHALIFEE Admin — Orders Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root { --black:#080808; --black2:#111; --black3:#1a1a1a; --gold:#c9a84c; --gold2:#e8c96a; --gold3:#f5e0a0; --silver:#c0c0c0; --white:#fafafa; --muted:#777; --green:#22c55e; --red:#ef4444; }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Montserrat',sans-serif;background:var(--black);color:var(--white);min-height:100vh}
+  .gold-text{background:linear-gradient(135deg,var(--gold),var(--gold3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+  /* LOGIN */
+  #login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center}
+  .login-box{background:var(--black2);border:1px solid rgba(201,168,76,.2);padding:3rem;width:100%;max-width:380px;text-align:center}
+  .login-logo{font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:700;letter-spacing:.2em;margin-bottom:.3rem}
+  .login-sub{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:2rem}
+  .login-box input{width:100%;background:var(--black3);border:1px solid rgba(201,168,76,.15);color:var(--white);padding:.85rem 1rem;font-family:'Montserrat',sans-serif;font-size:.85rem;outline:none;margin-bottom:1rem}
+  .login-box input:focus{border-color:rgba(201,168,76,.5)}
+  .login-btn{width:100%;background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--black);border:none;padding:.9rem;font-family:'Montserrat',sans-serif;font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;font-weight:700;cursor:pointer;transition:opacity .2s}
+  .login-btn:hover{opacity:.88}
+  .login-err{color:var(--red);font-size:.78rem;margin-top:.8rem}
+  .login-hint{font-size:.65rem;color:var(--muted);margin-top:1.5rem;line-height:1.6}
+
+  /* DASHBOARD */
+  #dashboard{display:none}
+  .topnav{background:var(--black2);border-bottom:1px solid rgba(201,168,76,.12);display:flex;align-items:center;justify-content:space-between;padding:1rem 2rem;position:sticky;top:0;z-index:100}
+  .nav-logo{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:700;letter-spacing:.15em}
+  .nav-right{display:flex;align-items:center;gap:1.2rem}
+  .live-indicator{display:flex;align-items:center;gap:.5rem}
+  .live-dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:blink 1.5s infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+  .live-label{font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;color:var(--green)}
+  .logout-btn{background:transparent;border:1px solid rgba(192,192,192,.15);color:var(--muted);padding:.4rem 1rem;font-family:'Montserrat',sans-serif;font-size:.68rem;letter-spacing:.1em;cursor:pointer;transition:all .2s}
+  .logout-btn:hover{color:var(--white);border-color:var(--silver)}
+
+  main{padding:2rem;max-width:1300px;margin:0 auto}
+
+  /* SETUP NOTICE */
+  #setup-notice{background:rgba(201,168,76,.07);border:1px solid rgba(201,168,76,.2);padding:1.5rem 2rem;margin-bottom:2rem;display:none}
+  #setup-notice h4{color:var(--gold);font-size:.85rem;font-weight:600;margin-bottom:1rem}
+  .setup-steps{font-size:.78rem;color:var(--muted);line-height:2}
+  .setup-steps strong{color:var(--silver)}
+  .sql-block{background:var(--black3);border:1px solid rgba(201,168,76,.1);padding:1rem;margin:.8rem 0;font-family:monospace;font-size:.72rem;color:var(--gold2);line-height:1.6;white-space:pre-wrap;word-break:break-all}
+  .copy-sql{background:var(--gold);color:var(--black);border:none;padding:.3rem .8rem;font-size:.65rem;font-family:'Montserrat',sans-serif;font-weight:700;letter-spacing:.1em;cursor:pointer;margin-top:.5rem}
+
+  /* STATS */
+  .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;margin-bottom:2rem}
+  .stat-card{background:var(--black2);border:1px solid rgba(201,168,76,.1);padding:1.4rem 1.5rem}
+  .stat-label{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem}
+  .stat-value{font-family:'Cormorant Garamond',serif;font-size:2.4rem;font-weight:700;line-height:1}
+  .stat-gold{background:linear-gradient(135deg,var(--gold),var(--gold3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+  .stat-green{color:var(--green)}
+  .stat-silver{background:linear-gradient(135deg,var(--silver),#eee);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+  /* CONTROLS */
+  .controls{display:flex;gap:.8rem;margin-bottom:1.5rem;flex-wrap:wrap;align-items:center}
+  .filter-btn{background:transparent;border:1px solid rgba(201,168,76,.15);color:var(--muted);padding:.4rem 1rem;font-family:'Montserrat',sans-serif;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:all .2s}
+  .filter-btn:hover,.filter-btn.active{border-color:var(--gold);color:var(--gold)}
+  .search-input{background:var(--black3);border:1px solid rgba(201,168,76,.1);color:var(--white);padding:.42rem 1rem;font-family:'Montserrat',sans-serif;font-size:.78rem;outline:none;min-width:200px}
+  .search-input:focus{border-color:rgba(201,168,76,.4)}
+  .refresh-btn{background:var(--black3);border:1px solid rgba(201,168,76,.2);color:var(--gold);padding:.42rem 1rem;font-family:'Montserrat',sans-serif;font-size:.68rem;letter-spacing:.1em;cursor:pointer;margin-left:auto;transition:background .2s}
+  .refresh-btn:hover{background:rgba(201,168,76,.08)}
+
+  /* TABLE */
+  .section-heading{font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:700;margin-bottom:1rem;padding-top:2rem;border-top:1px solid rgba(201,168,76,.1)}
+  .table-wrap{overflow-x:auto;margin-bottom:3rem}
+  table{width:100%;border-collapse:collapse;font-size:.78rem}
+  thead tr{border-bottom:1px solid rgba(201,168,76,.2)}
+  th{padding:.7rem 1rem;text-align:left;font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);font-weight:500;white-space:nowrap}
+  tbody tr{border-bottom:1px solid rgba(255,255,255,.04);transition:background .2s}
+  tbody tr:hover{background:rgba(201,168,76,.03)}
+  td{padding:.9rem 1rem;color:var(--silver);vertical-align:middle}
+  td.highlight{color:var(--white);font-weight:500}
+  td.ellipsis{max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* BADGES */
+  .badge{display:inline-block;padding:.2rem .65rem;font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;font-weight:600}
+  .badge-new{background:rgba(201,168,76,.15);color:var(--gold)}
+  .badge-confirmed{background:rgba(34,197,94,.12);color:var(--green)}
+  .badge-delivered{background:rgba(192,192,192,.1);color:var(--silver)}
+  .badge-cancelled{background:rgba(239,68,68,.1);color:var(--red)}
+
+  /* SELECT */
+  .status-select{background:var(--black3);border:1px solid rgba(201,168,76,.12);color:var(--white);padding:.3rem .6rem;font-family:'Montserrat',sans-serif;font-size:.68rem;cursor:pointer;outline:none}
+
+  /* BUTTONS IN TABLE */
+  .wa-btn{display:inline-flex;align-items:center;gap:.35rem;background:rgba(37,211,102,.1);border:1px solid rgba(37,211,102,.2);color:#25D366;padding:.28rem .65rem;font-size:.65rem;text-decoration:none;transition:background .2s;font-family:'Montserrat',sans-serif;white-space:nowrap}
+  .wa-btn:hover{background:rgba(37,211,102,.2)}
+
+  /* EMPTY / LOADING */
+  .empty-row td{text-align:center;padding:3rem;color:var(--muted);font-size:.82rem;letter-spacing:.08em}
+  .spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(201,168,76,.2);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite;margin-right:.5rem;vertical-align:middle}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* TOAST */
+  #toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);background:var(--black2);border:1px solid rgba(201,168,76,.3);color:var(--gold);padding:.7rem 1.5rem;font-size:.78rem;letter-spacing:.08em;z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none}
+  #toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo"><span class="gold-text">KHALI</span>FEE</div>
+    <div class="login-sub">Admin Dashboard</div>
+    <input type="password" id="pwd" placeholder="Enter admin password" onkeydown="if(event.key==='Enter')login()"/>
+    <button class="login-btn" onclick="login()">Enter Dashboard</button>
+    <div class="login-err" id="login-err"></div>
+    <p class="login-hint">Default password: <strong style="color:var(--gold)">khalifee2026</strong><br/>Change it in the code before sharing.</p>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+  <div class="topnav">
+    <div class="nav-logo"><span class="gold-text">KHALI</span>FEE <span style="font-size:.9rem;color:var(--muted);letter-spacing:.1em">ADMIN</span></div>
+    <div class="nav-right">
+      <div class="live-indicator"><div class="live-dot"></div><span class="live-label">Live — auto refresh 30s</span></div>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+  </div>
+
+  <main>
+    <!-- SETUP NOTICE -->
+    <div id="setup-notice">
+      <h4>⚙️ One-time setup: Create tables in Supabase</h4>
+      <div class="setup-steps">
+        <strong>Go to supabase.com → Your project → SQL Editor → New query → paste this → click Run:</strong>
+      </div>
+      <div class="sql-block">CREATE TABLE IF NOT EXISTS orders (
+  id BIGSERIAL PRIMARY KEY,
+  customer_name TEXT, customer_phone TEXT,
+  delivery_area TEXT, category TEXT,
+  order_details TEXT, delivery_address TEXT,
+  payment_method TEXT, total_amount INTEGER, status TEXT DEFAULT 'new',
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS partner_applications (
+  id BIGSERIAL PRIMARY KEY,
+  name TEXT, phone TEXT, business_name TEXT,
+  business_type TEXT, location TEXT, about TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS rider_applications (
+  id BIGSERIAL PRIMARY KEY,
+  name TEXT, phone TEXT, vehicle_type TEXT,
+  area TEXT, experience TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+ALTER TABLE orders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE partner_applications ENABLE ROW LEVEL SECURITY;
+ALTER TABLE rider_applications ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "insert_orders" ON orders FOR INSERT WITH CHECK (true);
+CREATE POLICY "select_orders" ON orders FOR SELECT USING (true);
+CREATE POLICY "update_orders" ON orders FOR UPDATE USING (true);
+CREATE POLICY "insert_partners" ON partner_applications FOR INSERT WITH CHECK (true);
+CREATE POLICY "select_partners" ON partner_applications FOR SELECT USING (true);
+CREATE POLICY "insert_riders" ON rider_applications FOR INSERT WITH CHECK (true);
+CREATE POLICY "select_riders" ON rider_applications FOR SELECT USING (true);</div>
+      <button class="copy-sql" onclick="copySql()">📋 Copy SQL</button>
+      <div class="setup-steps" style="margin-top:1rem">After running, click <strong>↻ Refresh</strong> above and this notice will disappear.</div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">Total Orders</div><div class="stat-value stat-gold" id="s-total">—</div></div>
+      <div class="stat-card"><div class="stat-label">New / Pending</div><div class="stat-value stat-gold" id="s-new">—</div></div>
+      <div class="stat-card"><div class="stat-label">Confirmed</div><div class="stat-value stat-green" id="s-confirmed">—</div></div>
+      <div class="stat-card"><div class="stat-label">Delivered Today</div><div class="stat-value stat-silver" id="s-delivered">—</div></div>
+      <div class="stat-card"><div class="stat-label">Partner Applications</div><div class="stat-value stat-gold" id="s-partners">—</div></div>
+      <div class="stat-card"><div class="stat-label">Rider Applications</div><div class="stat-value stat-silver" id="s-riders">—</div></div>
+    </div>
+
+    <!-- ORDERS -->
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1rem">
+      <h2 class="section-heading" style="border:none;padding:0;margin:0">Orders</h2>
+      <button class="refresh-btn" onclick="loadAll()">↻ Refresh</button>
+    </div>
+    <div class="controls">
+      <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+      <button class="filter-btn" onclick="setFilter('new',this)">🔴 New</button>
+      <button class="filter-btn" onclick="setFilter('confirmed',this)">🟡 Confirmed</button>
+      <button class="filter-btn" onclick="setFilter('delivered',this)">🟢 Delivered</button>
+      <button class="filter-btn" onclick="setFilter('cancelled',this)">Cancelled</button>
+      <input class="search-input" id="search" placeholder="Search name, area, phone..." oninput="renderOrders()"/>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Customer</th><th>Phone</th><th>Area</th><th>Category</th><th>Order</th><th>Address</th><th>Total</th><th>Payment</th><th>Status</th><th>Time</th><th>Notify</th></tr></thead>
+        <tbody id="orders-body"><tr class="empty-row"><td colspan="12"><span class="spinner"></span>Loading...</td></tr></tbody>
+      </table>
+    </div>
+
+    <!-- PARTNER APPLICATIONS -->
+    <h2 class="section-heading">Partner Applications</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Business</th><th>Type</th><th>Location</th><th>About</th><th>Time</th><th>Contact</th></tr></thead>
+        <tbody id="partners-body"><tr class="empty-row"><td colspan="9"><span class="spinner"></span>Loading...</td></tr></tbody>
+      </table>
+    </div>
+
+    <!-- RIDER APPLICATIONS -->
+    <h2 class="section-heading">Rider Applications</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Vehicle</th><th>Area</th><th>Experience</th><th>Time</th><th>Contact</th></tr></thead>
+        <tbody id="riders-body"><tr class="empty-row"><td colspan="8"><span class="spinner"></span>Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<script>
+  // ─── CONFIG ─────────────────────────────────────────────────────────
+  const ADMIN_PWD    = 'khalifee2026'; // Change this!
+  const SUPABASE_URL = 'https://yzlnegbmnddbizqxvajw.supabase.co';
+  const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl6bG5lZ2JtbmRkYml6cXh2YWp3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc2NDI2NjMsImV4cCI6MjA5MzIxODY2M30.Srh3-OBEqBBHyUnC93hl47yBN8rS173H6BhyHeMe0VE';
+  const WA_NUM       = '254757011682';
+  // ────────────────────────────────────────────────────────────────────
+
+  let allOrders=[], allPartners=[], allRiders=[];
+  let currentFilter='all';
+  let refreshTimer;
+
+  // AUTH
+  function login() {
+    if (document.getElementById('pwd').value === ADMIN_PWD) {
+      document.getElementById('login-screen').style.display='none';
+      document.getElementById('dashboard').style.display='block';
+      loadAll();
+      refreshTimer = setInterval(loadAll, 30000);
+    } else {
+      document.getElementById('login-err').textContent='❌ Wrong password. Try again.';
+    }
+  }
+  function logout() {
+    clearInterval(refreshTimer);
+    document.getElementById('login-screen').style.display='flex';
+    document.getElementById('dashboard').style.display='none';
+    document.getElementById('pwd').value='';
+  }
+
+  // FETCH FROM SUPABASE
+  async function fetchTable(table) {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?order=created_at.desc&limit=500`, {
+      headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(()=>({}));
+      throw new Error(err.message || res.statusText);
+    }
+    return res.json();
+  }
+
+  async function updateOrderStatus(id, status) {
+    await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${id}`, {
+      method:'PATCH',
+      headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`,'Content-Type':'application/json','Prefer':'return=minimal'},
+      body: JSON.stringify({status})
+    });
+    showToast(`Order #${id} marked as ${status}`);
+    await loadAll();
+  }
+
+  async function loadAll() {
+    try {
+      [allOrders, allPartners, allRiders] = await Promise.all([
+        fetchTable('orders'),
+        fetchTable('partner_applications'),
+        fetchTable('rider_applications')
+      ]);
+      document.getElementById('setup-notice').style.display='none';
+      updateStats();
+      renderOrders();
+      renderPartners();
+      renderRiders();
+    } catch(e) {
+      // Show setup notice if tables don't exist yet
+      if (e.message.includes('relation') || e.message.includes('does not exist') || e.message.includes('PGRST')) {
+        document.getElementById('setup-notice').style.display='block';
+      }
+      document.getElementById('orders-body').innerHTML=`<tr class="empty-row"><td colspan="12" style="color:#ef4444">Error: ${esc(e.message)} — Did you run the SQL setup above?</td></tr>`;
+      document.getElementById('partners-body').innerHTML=`<tr class="empty-row"><td colspan="9" style="color:var(--muted)">Run SQL setup first</td></tr>`;
+      document.getElementById('riders-body').innerHTML=`<tr class="empty-row"><td colspan="8" style="color:var(--muted)">Run SQL setup first</td></tr>`;
+    }
+  }
+
+  function updateStats() {
+    const today = new Date().toDateString();
+    document.getElementById('s-total').textContent     = allOrders.length;
+    document.getElementById('s-new').textContent       = allOrders.filter(o=>o.status==='new').length;
+    document.getElementById('s-confirmed').textContent = allOrders.filter(o=>o.status==='confirmed').length;
+    document.getElementById('s-delivered').textContent = allOrders.filter(o=>o.status==='delivered'&&new Date(o.created_at).toDateString()===today).length;
+    document.getElementById('s-partners').textContent  = allPartners.length;
+    document.getElementById('s-riders').textContent    = allRiders.length;
+  }
+
+  function setFilter(f, btn) {
+    currentFilter=f;
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    renderOrders();
+  }
+
+  function renderOrders() {
+    const search = document.getElementById('search').value.toLowerCase();
+    const rows = allOrders.filter(o => {
+      const matchFilter = currentFilter==='all' || o.status===currentFilter;
+      const matchSearch = !search || [o.customer_name,o.delivery_area,o.customer_phone,o.category,o.order_details].some(f=>(f||'').toLowerCase().includes(search));
+      return matchFilter && matchSearch;
+    });
+
+    if (!rows.length) {
+      document.getElementById('orders-body').innerHTML=`<tr class="empty-row"><td colspan="12">No orders found</td></tr>`;
+      return;
+    }
+
+    document.getElementById('orders-body').innerHTML = rows.map(o => {
+      const time = fmt(o.created_at);
+      const statusOptions = ['new','confirmed','delivered','cancelled'].map(s=>`<option value="${s}"${o.status===s?' selected':''}>${s}</option>`).join('');
+      const waMsg = encodeURIComponent(`Hello ${o.customer_name}! 👋\n\nYour KHALIFEE order has been *confirmed* ✅\n\nWe're on our way to deliver to:\n📍 ${o.delivery_address}\n\nEstimated arrival: 30 minutes.\n\nThank you for choosing KHALIFEE! 🛵\nQuestions? Call us: +254757011682`);
+      const customerPhone = (o.customer_phone||'').replace(/\D/g,'').replace(/^0/,'254');
+      return `<tr>
+        <td style="color:var(--muted);font-size:.7rem">#${o.id}</td>
+        <td class="highlight">${esc(o.customer_name)}</td>
+        <td><a href="tel:${esc(o.customer_phone)}" style="color:var(--gold);text-decoration:none">${esc(o.customer_phone)}</a></td>
+        <td>${esc(o.delivery_area)}</td>
+        <td style="font-size:.72rem">${esc(o.category)}</td>
+        <td class="ellipsis" title="${esc(o.order_details)}">${esc(o.order_details)}</td>
+        <td class="ellipsis" title="${esc(o.delivery_address)}">${esc(o.delivery_address)}</td>
+        <td style="font-size:.72rem">${esc(o.payment_method)}</td>
+        <td><select class="status-select" onchange="updateOrderStatus(${o.id},this.value)">${statusOptions}</select></td>
+        <td style="font-size:.68rem;color:var(--muted);white-space:nowrap">${time}</td>
+        <td><a class="wa-btn" href="https://wa.me/${customerPhone}?text=${waMsg}" target="_blank">💬 Confirm</a></td>
+      </tr>`;
+    }).join('');
+  }
+
+  function renderPartners() {
+    if (!allPartners.length) { document.getElementById('partners-body').innerHTML=`<tr class="empty-row"><td colspan="9">No partner applications yet</td></tr>`; return; }
+    document.getElementById('partners-body').innerHTML = allPartners.map(p => {
+      const ph = (p.phone||'').replace(/\D/g,'').replace(/^0/,'254');
+      const waMsg = encodeURIComponent(`Hello ${p.name}! 👋\n\nThank you for applying to partner with KHALIFEE.\n\nWe've reviewed your application for *${p.business_name}* and we'd love to get you onboarded!\n\nCan we schedule a quick call to discuss the details?\n\n- KHALIFEE Team\n📞 +254757011682`);
+      return `<tr>
+        <td style="color:var(--muted);font-size:.7rem">#${p.id}</td>
+        <td class="highlight">${esc(p.name)}</td>
+        <td><a href="tel:${esc(p.phone)}" style="color:var(--gold);text-decoration:none">${esc(p.phone)}</a></td>
+        <td>${esc(p.business_name)}</td>
+        <td style="font-size:.72rem">${esc(p.business_type)}</td>
+        <td>${esc(p.location)}</td>
+        <td class="ellipsis" title="${esc(p.about)}">${esc(p.about)}</td>
+        <td style="font-size:.68rem;color:var(--muted);white-space:nowrap">${fmt(p.created_at)}</td>
+        <td><a class="wa-btn" href="https://wa.me/${ph}?text=${waMsg}" target="_blank">💬 Reply</a></td>
+      </tr>`;
+    }).join('');
+  }
+
+  function renderRiders() {
+    if (!allRiders.length) { document.getElementById('riders-body').innerHTML=`<tr class="empty-row"><td colspan="8">No rider applications yet</td></tr>`; return; }
+    document.getElementById('riders-body').innerHTML = allRiders.map(r => {
+      const ph = (r.phone||'').replace(/\D/g,'').replace(/^0/,'254');
+      const waMsg = encodeURIComponent(`Hello ${r.name}! 👋\n\nThank you for applying to ride with KHALIFEE! 🏍️\n\nWe've reviewed your application and we're excited to have you on board.\n\nPlease come to our office with your ID and vehicle documents so we can complete your onboarding.\n\n- KHALIFEE Team\n📞 +254757011682`);
+      return `<tr>
+        <td style="color:var(--muted);font-size:.7rem">#${r.id}</td>
+        <td class="highlight">${esc(r.name)}</td>
+        <td><a href="tel:${esc(r.phone)}" style="color:var(--gold);text-decoration:none">${esc(r.phone)}</a></td>
+        <td>${esc(r.vehicle_type)}</td>
+        <td>${esc(r.area)}</td>
+        <td class="ellipsis" title="${esc(r.experience)}">${esc(r.experience)||'—'}</td>
+        <td style="font-size:.68rem;color:var(--muted);white-space:nowrap">${fmt(r.created_at)}</td>
+        <td><a class="wa-btn" href="https://wa.me/${ph}?text=${waMsg}" target="_blank">💬 Reply</a></td>
+      </tr>`;
+    }).join('');
+  }
+
+  // HELPERS
+  function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function fmt(ts){try{return new Date(ts).toLocaleString('en-KE',{timeZone:'Africa/Nairobi',dateStyle:'short',timeStyle:'short'})}catch{return ts||'—'}}
+
+  function showToast(msg) {
+    const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'),3000);
+  }
+
+  function copySql() {
+    const sql = document.querySelector('.sql-block').textContent;
+    navigator.clipboard.writeText(sql).then(()=>showToast('SQL copied! Paste it in Supabase SQL Editor'));
+  }
+</script>
+</body>
+</html>
